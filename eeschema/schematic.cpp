@@ -68,19 +68,22 @@
 
 bool SCHEMATIC::m_IsSchematicExists = false;
 
-SCHEMATIC::SCHEMATIC( PROJECT* aPrj ) :
+SCHEMATIC::SCHEMATIC( PROJECT* aPrj, bool aTransient ) :
         EDA_ITEM( nullptr, SCHEMATIC_T ),
         m_project( nullptr ),
+        m_transient( aTransient ),
         m_rootSheet( nullptr ),
         m_schematicHolder( nullptr )
 {
     m_currentSheet = new SCH_SHEET_PATH();
     m_connectionGraph = new CONNECTION_GRAPH( this );
-    m_IsSchematicExists = true;
+    if( !m_transient )
+        m_IsSchematicExists = true;
 
     SetProject( aPrj );
 
-    PROPERTY_MANAGER::Instance().RegisterListener(
+    if( !m_transient )
+        PROPERTY_MANAGER::Instance().RegisterListener(
             TYPE_HASH( SCH_FIELD ),
             [&]( INSPECTABLE* aItem, PROPERTY_BASE* aProperty, COMMIT* aCommit )
             {
@@ -149,12 +152,16 @@ SCHEMATIC::SCHEMATIC( PROJECT* aPrj ) :
 
 SCHEMATIC::~SCHEMATIC()
 {
-    PROPERTY_MANAGER::Instance().UnregisterListeners( TYPE_HASH( SCH_FIELD ) );
+    if( m_transient )
+        delete m_rootSheet;
+    else
+        PROPERTY_MANAGER::Instance().UnregisterListeners( TYPE_HASH( SCH_FIELD ) );
 
     delete m_currentSheet;
     delete m_connectionGraph;
 
-    m_IsSchematicExists = false;
+    if( !m_transient )
+        m_IsSchematicExists = false;
 }
 
 

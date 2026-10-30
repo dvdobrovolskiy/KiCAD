@@ -388,16 +388,26 @@ void SCH_IO_KICAD_SEXPR::SaveSchematicFile( const wxString& aFileName, SCH_SHEET
 
 void SCH_IO_KICAD_SEXPR::FormatSchematicToFormatter( OUTPUTFORMATTER* aOut, SCH_SHEET* aSheet,
                                                       SCHEMATIC* aSchematic,
-                                                      const std::map<std::string, UTF8>* aProperties )
+                                                      const std::map<std::string, UTF8>* aProperties,
+                                                      bool aSnapshot )
 {
     wxCHECK_RET( aSheet != nullptr, "NULL SCH_SHEET object." );
 
     init( aSchematic, aProperties );
 
     m_out = aOut;
-
-    Format( aSheet );
-
+    m_snapshot = aSnapshot;
+    try
+    {
+        Format( aSheet );
+    }
+    catch( ... )
+    {
+        m_snapshot = false;
+        m_out = nullptr;
+        throw;
+    }
+    m_snapshot = false;
     m_out = nullptr;
 }
 
@@ -415,10 +425,13 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
     // If we've requested to embed the fonts in the schematic, do so.
     // Otherwise, clear the embedded fonts from the schematic.  Embedded
     // fonts will be used if available
-    if( m_schematic->GetAreFontsEmbedded() )
-        m_schematic->EmbedFonts();
-    else
-        m_schematic->GetEmbeddedFiles()->ClearEmbeddedFonts();
+    if( !m_snapshot )
+    {
+        if( m_schematic->GetAreFontsEmbedded() )
+            m_schematic->EmbedFonts();
+        else
+            m_schematic->GetEmbeddedFiles()->ClearEmbeddedFonts();
+    }
 
     m_out->Print( "(kicad_sch (version %d) (generator \"eeschema\") (generator_version %s)",
                   SEXPR_SCHEMATIC_FILE_VERSION,
@@ -433,7 +446,18 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
     m_out->Print( "(lib_symbols" );
 
     for( const auto& [ libItemName, libSymbol ] : screen->GetLibSymbols() )
-        SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( libSymbol, *m_out, libItemName );
+    {
+        if( m_snapshot )
+        {
+            // SaveSymbol updates embedded fonts; never do that to the live cache on a read.
+            LIB_SYMBOL copy( *libSymbol );
+            SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( &copy, *m_out, libItemName );
+        }
+        else
+        {
+            SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( libSymbol, *m_out, libItemName );
+        }
+    }
 
     m_out->Print( ")" );
 

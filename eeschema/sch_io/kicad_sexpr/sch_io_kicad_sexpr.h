@@ -107,7 +107,8 @@ public:
      *  Skips GroupsSanityCheck and SetFileExists side effects. */
     void FormatSchematicToFormatter( OUTPUTFORMATTER* aOut, SCH_SHEET* aSheet,
                                      SCHEMATIC* aSchematic,
-                                     const std::map<std::string, UTF8>* aProperties = nullptr );
+                                     const std::map<std::string, UTF8>* aProperties = nullptr,
+                                     bool aSnapshot = false );
 
     void Format( SCH_SHEET* aSheet );
 
@@ -188,6 +189,7 @@ protected:
     SCH_SHEET_PATH          m_currentSheetPath;
     SCHEMATIC*              m_schematic = nullptr;  ///< init() reads this before assigning it.
     OUTPUTFORMATTER*        m_out;              ///< The formatter for saving SCH_SCREEN objects.
+    bool                    m_snapshot = false; ///< Do not change embedded fonts while reading.
     SCH_IO_KICAD_SEXPR_LIB_CACHE* m_cache;
 
     /// initialize PLUGIN like a constructor would.

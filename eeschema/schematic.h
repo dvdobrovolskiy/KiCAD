@@ -90,7 +90,8 @@ enum SCH_CLEANUP_FLAGS
 class SCHEMATIC : public EDA_ITEM, public EMBEDDED_FILES, public PROJECT::_ELEM
 {
 public:
-    SCHEMATIC( PROJECT* aPrj );
+    // Transient models own their sheets and do not register editor-global property listeners.
+    SCHEMATIC( PROJECT* aPrj, bool aTransient = false );
 
     virtual ~SCHEMATIC();
 
@@ -568,6 +569,7 @@ private:
     void rebuildHierarchyState( bool aResetConnectionGraph );
 
     PROJECT* m_project;
+    bool m_transient;
 
     /// Sentinel whose expiry signals to LOCAL_HISTORY that this schematic has been destroyed.
     std::shared_ptr<void> m_historyLifetime = std::make_shared<char>();

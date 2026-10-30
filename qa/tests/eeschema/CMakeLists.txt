@@ -151,6 +151,7 @@ set( QA_EESCHEMA_SRCS
     test_issue23687_sim_value_field.cpp
     test_nc_pin_connectivity.cpp
     test_crossing_label.cpp
+    test_schematic_transient.cpp
     test_eagle_plugin.cpp
     test_sch_footprint_field_reconciler.cpp
     test_junction_helpers.cpp
