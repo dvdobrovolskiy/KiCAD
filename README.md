@@ -1,5 +1,10 @@
 # KiCad README
 
+This branch is an experimental KiCad 10.0.7 fork with live schematic IPC edits
+and background plugin startup. See [fork features, building and validation](README.fork.md)
+and the [upstream contribution plan](docs/kigad/UPSTREAM.md).
+It is not an official KiCad release. The original KiCad information follows.
+
 For specific documentation about [building KiCad](https://dev-docs.kicad.org/en/build/), policies
 and guidelines, and source code documentation see the
 [Developer Documentation](https://dev-docs.kicad.org) website.

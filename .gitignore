@@ -4,6 +4,10 @@ boost_root
 /Build*
 /build*
 /cmake-build-*
+/out/
+/install/
+/dist/
+/vcpkg_installed/
 texteval/
 common/fp_lib_table_keywords.cpp
 common/drc_rules_keywords.cpp
