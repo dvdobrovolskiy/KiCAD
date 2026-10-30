@@ -917,6 +917,8 @@ public:
         return PLUGIN_ACTION_SCOPE::SCHEMATIC;
     }
 
+    bool CanAcceptApiCommands() override;
+
     void ClearToolbarControl( int aId ) override;
 
     DECLARE_EVENT_TABLE()

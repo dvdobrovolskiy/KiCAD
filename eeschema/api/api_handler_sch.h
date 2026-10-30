@@ -23,6 +23,7 @@
 
 #include <api/api_handler_editor.h>
 #include <api/common/commands/editor_commands.pb.h>
+#include <api/schematic/schematic_commands.pb.h>
 #include <kiid.h>
 
 using namespace kiapi;
@@ -64,6 +65,15 @@ protected:
                                                   const KIID& aId ) override;
 
 private:
+    HANDLER_RESULT<commands::RunActionResponse> handleRunAction(
+            const HANDLER_CONTEXT<commands::RunAction>& aCtx );
+
+    HANDLER_RESULT<kiapi::schematic::types::SheetSnapshot> handleGetSheetSnapshot(
+            const HANDLER_CONTEXT<kiapi::schematic::types::GetSheetSnapshot>& aCtx );
+
+    HANDLER_RESULT<kiapi::schematic::types::ApplySheetItemsResponse> handleApplySheetItems(
+            const HANDLER_CONTEXT<kiapi::schematic::types::ApplySheetItems>& aCtx );
+
     HANDLER_RESULT<commands::GetOpenDocumentsResponse> handleGetOpenDocuments(
             const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
 };

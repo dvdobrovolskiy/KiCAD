@@ -3202,3 +3202,9 @@ bool SCH_EDIT_FRAME::canRunAutoSave() const
 
     return currentTool == mgr->GetTool<SCH_SELECTION_TOOL>();
 }
+
+
+bool SCH_EDIT_FRAME::CanAcceptApiCommands()
+{
+    return GetScreen() && canRunAutoSave() && EDA_BASE_FRAME::CanAcceptApiCommands();
+}

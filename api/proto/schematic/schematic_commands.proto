@@ -21,4 +21,38 @@ syntax = "proto3";
 
 package kiapi.schematic.types;
 
+// Native-format bridge for plugins. These commands operate on the displayed sheet,
+// including unsaved edits. They never save files or change hierarchy/page metadata.
+message GetSheetSnapshot
+{
+  // Empty selects the displayed sheet; otherwise must match its absolute filename.
+  string filename = 1;
+}
+
+message SheetSnapshot
+{
+  string filename = 1;
+  string sheet_path = 2;
+  string schematic = 3;
+  string project_name = 4;
+}
+
+message ApplySheetItems
+{
+  string filename = 1;
+  string sheet_path = 2;
+  // Exact snapshot returned by GetSheetSnapshot; rejects stale edits.
+  string expected_schematic = 3;
+  // Full schematic used as a source of the explicitly listed items and symbols.
+  string schematic = 4;
+  repeated string upsert_ids = 5;
+  repeated string remove_ids = 6;
+  string description = 7;
+}
+
+message ApplySheetItemsResponse
+{
+  uint32 changed_items = 1;
+}
+
 
