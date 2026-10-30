@@ -68,6 +68,11 @@
                 "type": "boolean",
                 "description": "Whether or not to show the action in the toolbar by default"
               },
+              "run-at-startup": {
+                "type": "boolean",
+                "default": false,
+                "description": "Custom KiCad extension: launch once when the plugin is ready in an interactive KiCad process"
+              },
               "scopes": {
                 "type": "array",
                 "description": "Which areas within KiCad this action is valid for",

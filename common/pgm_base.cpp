@@ -514,7 +514,7 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aSkipPyInit, bool aIsUnitTest )
     GetSettingsManager().LoadProject( "" );
 
 #ifdef KICAD_IPC_API
-    if( commonSettings->m_Api.enable_server )
+    if( commonSettings->m_Api.enable_server && !aHeadless )
         m_plugin_manager->ReloadPlugins();
 #endif
 

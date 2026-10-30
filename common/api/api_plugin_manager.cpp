@@ -390,6 +390,22 @@ void API_PLUGIN_MANAGER::HandlePythonInterpreterChanged()
 }
 
 
+void API_PLUGIN_MANAGER::startStartupActions()
+{
+    if( !Pgm().GetCommonSettings()->m_Api.enable_server )
+        return;
+
+    for( const auto& [identifier, action] : m_actionsCache )
+    {
+        if( action->run_at_startup && m_readyPlugins.count( action->plugin.Identifier() )
+            && m_startedStartupActions.insert( identifier ).second )
+        {
+            InvokeAction( identifier );
+        }
+    }
+}
+
+
 void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_ptr<REPORTER> aReporter )
 {
     if( !m_actionsCache.contains( aIdentifier ) )
@@ -447,6 +463,7 @@ void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_
         wxGetEnvMap( &env.env );
         env.env[wxS( "KICAD_API_SOCKET" )] = Pgm().GetApiServer().SocketPath();
         env.env[wxS( "KICAD_API_TOKEN" )] = Pgm().GetApiServer().Token();
+        env.env[wxS( "KICAD_PARENT_PID" )] = wxString::Format( "%lu", wxGetProcessId() );
         env.cwd = pluginFile.GetPath();
 
 #ifdef _WIN32
@@ -467,7 +484,7 @@ void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_
             env.env[wxS( "VIRTUAL_ENV" )] = *pythonHome;
 
         [[maybe_unused]] long pid = manager.Execute( { pluginFile.GetFullPath() },
-                [aReporter, action]( int aRetVal, const wxString& aOutput, const wxString& aError )
+                [aReporter, actionName = action->name]( int aRetVal, const wxString& aOutput, const wxString& aError )
                 {
                     wxLogTrace( traceApi,
                                 wxString::Format( "Manager: action exited with code %d", aRetVal ) );
@@ -475,7 +492,7 @@ void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_
                     if( !aError.IsEmpty() )
                         wxLogTrace( traceApi, wxString::Format( "Manager: action stderr: %s", aError ) );
 
-                    reportPluginActionResult( aReporter.get(), action->name, aRetVal, aError );
+                    reportPluginActionResult( aReporter.get(), actionName, aRetVal, aError );
                 },
                 &env, true );
 
@@ -542,10 +559,11 @@ void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_
         wxGetEnvMap( &env.env );
         env.env[wxS( "KICAD_API_SOCKET" )] = Pgm().GetApiServer().SocketPath();
         env.env[wxS( "KICAD_API_TOKEN" )] = Pgm().GetApiServer().Token();
+        env.env[wxS( "KICAD_PARENT_PID" )] = wxString::Format( "%lu", wxGetProcessId() );
         env.cwd = pluginFile.GetPath();
 
         ACTION_PROCESS* process = new ACTION_PROCESS(
-                [aReporter, action]( int aRetVal, const wxString& aOutput, const wxString& aError )
+                [aReporter, actionName = action->name]( int aRetVal, const wxString& aOutput, const wxString& aError )
                 {
                     wxLogTrace( traceApi,
                                 wxString::Format( "Manager: action exited with code %d", aRetVal ) );
@@ -553,7 +571,7 @@ void API_PLUGIN_MANAGER::InvokeAction( const wxString& aIdentifier, std::shared_
                     if( !aError.IsEmpty() )
                         wxLogTrace( traceApi, wxString::Format( "Manager: action stderr: %s", aError ) );
 
-                    reportPluginActionResult( aReporter.get(), action->name, aRetVal, aError );
+                    reportPluginActionResult( aReporter.get(), actionName, aRetVal, aError );
                 } );
 
         process->Redirect();
@@ -647,6 +665,7 @@ void API_PLUGIN_MANAGER::processPluginDependencies()
             wxLogTrace( traceApi, wxString::Format( "Manager: %s is not a Python plugin, all set",
                                                     plugin->Identifier() ) );
             m_readyPlugins.insert( plugin->Identifier() );
+            CallAfter( &API_PLUGIN_MANAGER::startStartupActions );
             continue;
         }
 
@@ -997,6 +1016,7 @@ void API_PLUGIN_MANAGER::processNextJob( wxCommandEvent& aEvent )
                         wxLogTrace( traceApi, wxString::Format( "Manager: marking %s as ready",
                                                                 job.identifier ) );
                         m_readyPlugins.insert( job.identifier );
+                        CallAfter( &API_PLUGIN_MANAGER::startStartupActions );
                         m_busyPlugins.erase( job.identifier );
                         wxCommandEvent* availabilityEvt =
                                 new wxCommandEvent( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, wxID_ANY );

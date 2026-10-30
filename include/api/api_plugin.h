@@ -82,6 +82,7 @@ struct PLUGIN_ACTION
     wxString name;
     wxString description;
     bool show_button = false;
+    bool run_at_startup = false;
     wxString entrypoint;
     std::set<PLUGIN_ACTION_SCOPE> scopes;
     std::vector<wxString> args;

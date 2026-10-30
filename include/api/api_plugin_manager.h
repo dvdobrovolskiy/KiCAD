@@ -77,6 +77,11 @@ public:
     std::shared_ptr<REPORTER> GetReporter() { return m_reloadReporter; }
 
 private:
+    void startStartupActions();
+
+    // Retained across reloads so re-scanning plugins does not duplicate services.
+    std::set<wxString> m_startedStartupActions;
+
     void processPluginDependencies();
 
     void processNextJob( wxCommandEvent& aEvent );

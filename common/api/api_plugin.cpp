@@ -299,6 +299,7 @@ std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::j
         action.description = aJson.at( "description" ).get<wxString>();
         action.entrypoint = aJson.at( "entrypoint" ).get<wxString>();
         action.show_button = aJson.contains( "show-button" ) && aJson.at( "show-button" ).get<bool>();
+        action.run_at_startup = aJson.value( "run-at-startup", false );
     }
     catch( ... )
     {
