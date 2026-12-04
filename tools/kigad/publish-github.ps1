@@ -41,7 +41,7 @@ try {
 
     $metadata = & gh api --hostname github.com "repos/$fork" 2>$null
     if ($LASTEXITCODE -ne 0) {
-        & gh repo fork https://github.com/KiCad/kicad-source-mirror --fork-name $ForkName --clone=false --remote=false
+        & gh repo fork https://github.com/KiCad/kicad-source-mirror --fork-name $ForkName --clone=false
         if ($LASTEXITCODE -ne 0) { throw 'GitHub fork creation failed.' }
         $metadata = $null
         for ($attempt = 0; $attempt -lt 10; $attempt++) {
