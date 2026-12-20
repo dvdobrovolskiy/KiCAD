@@ -49,6 +49,10 @@ void ScriptingOnDestructPcbEditFrame( PCB_EDIT_FRAME* aPCBEdaFrame );
 // For Python scripts: return the current board.
 BOARD*  GetBoard();
 
+/// GUI thread only. Convert PCB internal units to desktop pixels. INT_MIN on
+/// either axis indicates that the point is outside the visible PCB canvas.
+VECTOR2I GetBoardScreenPosition( int aX, int aY );
+
 /**
  * Loads a board from file using the specified file io handler
  *

@@ -37,6 +37,10 @@
 #include <board_design_settings.h>
 #include <settings/common_settings.h>
 #include <pcb_marker.h>
+#include <pcb_draw_panel_gal.h>
+#include <pcb_edit_frame.h>
+#include <view/view.h>
+#include <climits>
 #include <cstdlib>
 #include <drawing_sheet/ds_data_model.h>
 #include <drawing_sheet/ds_proxy_view_item.h>
@@ -79,6 +83,29 @@ BOARD* GetBoard()
         return s_PcbEditFrame->GetBoard();
     else
         return nullptr;
+}
+
+
+VECTOR2I GetBoardScreenPosition( int aX, int aY )
+{
+    const VECTOR2I hidden( INT_MIN, INT_MIN );
+
+    if( !wxIsMainThread() || !s_PcbEditFrame || s_PcbEditFrame->IsIconized() )
+        return hidden;
+
+    PCB_DRAW_PANEL_GAL* canvas = s_PcbEditFrame->GetCanvas();
+
+    if( !canvas || !canvas->IsShownOnScreen() || !canvas->GetView() )
+        return hidden;
+
+    VECTOR2D point = canvas->GetView()->ToScreen( VECTOR2D( aX, aY ) );
+    wxSize size = canvas->GetClientSize();
+
+    if( !( point.x >= 0 && point.x < size.x && point.y >= 0 && point.y < size.y ) )
+        return hidden;
+
+    wxPoint pos = canvas->ClientToScreen( wxPoint( int( point.x ), int( point.y ) ) );
+    return VECTOR2I( pos.x, pos.y );
 }
 
 
