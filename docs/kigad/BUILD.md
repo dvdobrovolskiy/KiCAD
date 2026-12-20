@@ -45,6 +45,36 @@ paths or install the stock libraries. KiGAD is also separate: install its IPC
 plugin and enable KiCad's IPC API preference. The companion's own MCP setting
 controls whether it opens the local listener.
 
+## Windows x64 installer
+
+Use the full Release build above with SWIG PCB scripting and IPC enabled. Start
+with a fresh install prefix. Copy the x64 vcpkg release DLLs from `bin` and the
+contents of `tools/python3` into the prefix's `bin`. Include the redistributable
+x64 MSVC CRT DLLs there. Supply KiCad 10's `etc/fonts` under the prefix. Check
+that the installed `_pcbnew.dll`, `Lib/site-packages/_pcbnew.pyd` and `pcbnew.py`
+under `bin` all come from the same modified build.
+
+Install Inno Setup 6 and the .NET Framework 4 compiler. From the repository root
+run the following with your prepared runtime and its matching vcpkg triplet.
+
+```powershell
+.\make_installer.bat -Runtime .\install -Dependencies .\build\vcpkg_installed\x64-windows
+.\tools\kigad\windows\test-installer.ps1
+```
+
+The test needs a Windows profile without this fork installed. It installs in a
+temporary folder, checks the PCB Python bridge, exports an ECC83 board and
+schematic and uninstalls the test copy. The installer includes this sample.
+Other examples remain in [demos](../../demos).
+
+The first three numbers in `tools/kigad/windows/version.txt` match the native
+CLI version. The fourth identifies the Windows distribution. Use `-Bump` to
+increment it for a new build, or omit it to reproduce an existing version.
+After testing, commit the version and matching sources, tag as `v<version>`
+and publish `dist/KiCADSetup.exe` and `dist/SHA256SUMS.txt` with that tag.
+GitHub provides a source archive for the same tag. Keep the companion KiGAD
+plugin and personal configuration outside the runtime directory.
+
 ## Tests
 
 The bridge's native regression cases are in `qa_eeschema`:

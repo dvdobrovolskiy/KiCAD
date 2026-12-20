@@ -1,8 +1,10 @@
 # KiCad with live schematic IPC and plugin startup
 
 Experimental full-suite KiCad fork based on the official **10.0.7** release,
-commit `69cafb907ebc09e7722a2a464b1d466fc2e3608d`. The Git history is the original
-KiCad history followed by focused feature commits. This is not an official release.
+commit [69cafb907e](https://gitlab.com/kicad/code/kicad/-/commit/69cafb907ebc09e7722a2a464b1d466fc2e3608d).
+This distribution starts at that source snapshot and keeps the individual changes
+above it. Full prior history is available in [KiGAD-host](https://github.com/dvdobrovolskiy/KiGAD-host/tree/feature/schematic-ipc-and-plugin-services).
+This is an unofficial build.
 
 The changes enable external schematic plugins to work on unsaved editor state and
 allow a plugin to start a background service when interactive KiCad loads it.
@@ -12,6 +14,9 @@ they are not embedded in KiCad and are not required to build this fork.
 
 ## Changes
 
+- `pcbnew.GetBoardScreenPosition(x, y)` converts board coordinates in KiCad
+  internal units to desktop pixels on the GUI thread. If the editor or point
+  is hidden, the function returns `(INT_MIN, INT_MIN)` as a `VECTOR2I`.
 - `GetSheetSnapshot` reads the displayed schematic, including unsaved edits.
 - `ApplySheetItems` validates a snapshot and explicit UUID batch, then applies one
   native `SCH_COMMIT`. Accepted changes can be undone normally and are not saved.
@@ -62,7 +67,9 @@ publication documentation were added; their version string is not a new release 
 
 ## Publication and contribution
 
-Preview the GitHub publication plan with:
+Windows distributions come from [KiCAD releases](https://github.com/dvdobrovolskiy/KiCAD/releases).
+The following legacy helper is only for the separate upstream review fork.
+It is not used to publish the installer.
 
 ```powershell
 pwsh -File tools/kigad/publish-github.ps1

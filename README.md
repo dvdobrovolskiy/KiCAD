@@ -1,9 +1,24 @@
-# KiCad README
+# KiCad for KiGAD
 
-This branch is an experimental KiCad 10.0.7 fork with live schematic IPC edits
-and background plugin startup. See [fork features, building and validation](README.fork.md)
+**[Download the Windows x64 installer](https://github.com/dvdobrovolskiy/KiCAD/releases/latest/download/KiCADSetup.exe)** · [Release notes and checksum](https://github.com/dvdobrovolskiy/KiCAD/releases/latest) · [Get the KiGAD plugin](https://github.com/dvdobrovolskiy/KiGAD/releases/latest)
+
+This unofficial KiCad 10.0.7 build gives plugins access to unsaved schematic
+edits, opt-in background startup and the PCB editor's on-screen coordinates.
+KiGAD uses these coordinates to show where agents are working as you pan and zoom.
+
+1. Run the unsigned installer, then open **KiCad for KiGAD** from the Start menu.
+   The per-user install preserves your existing KiCad binaries and file associations.
+   Both installations share KiCad 10 settings and plugins.
+2. The shortcuts detect standard KiCad 10 libraries under Program Files. If you
+   installed libraries elsewhere, use **Preferences → Configure Paths**.
+   Symbols, footprints, 3D models and project templates are separate downloads.
+3. For agent features, install [KiGAD](https://github.com/dvdobrovolskiy/KiGAD)
+   separately. Enable the IPC API in Preferences for schematic plugins.
+
+See [fork features and limitations](README.fork.md), [building and packaging](docs/kigad/BUILD.md)
 and the [upstream contribution plan](docs/kigad/UPSTREAM.md).
-It is not an official KiCad release. The original KiCad information follows.
+
+## Upstream KiCad
 
 For specific documentation about [building KiCad](https://dev-docs.kicad.org/en/build/), policies
 and guidelines, and source code documentation see the
